@@ -8,5 +8,13 @@ wheels/
 
 # Virtual environments
 .venv
+venv/
 env 
 .env
+backend/.env
+
+# Node.js / Angular
+node_modules/
+backend/logs/
+frontend/.angular/
+frontend/dist/

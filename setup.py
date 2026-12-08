@@ -30,7 +30,7 @@ print(get_requirements())
 setup(
     name="AI-TRAVEL-PLANNER",
     version="0.0.1",
-    author="Anshu Kumar",
+    author="Anshu kumar",
     author_email="kumaranshu9410@gmail.com",
     packages = find_packages(),
     install_requires=get_requirements()

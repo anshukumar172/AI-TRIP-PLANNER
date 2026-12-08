@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Trip Planner</title>
+
+<!-- ✅ Markdown Renderer -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: #f7f5f2;
+}
+
+.container {
+    max-width: 750px;
+    margin: 60px auto;
+}
+
+.card {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+
+h2 {
+    margin-bottom: 15px;
+}
+
+/* Input */
+textarea {
+    width: 100%;
+    height: 120px;
+    border-radius: 12px;
+    border: 1px solid #ddd;
+    padding: 12px;
+    font-size: 15px;
+    outline: none;
+}
+
+/* Chips */
+.chips {
+    margin-top: 15px;
+}
+
+.chip {
+    display: inline-block;
+    padding: 8px 15px;
+    margin: 5px;
+    background: #eee;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.chip.active {
+    background: #ff7a3d;
+    color: white;
+}
+
+/* Button */
+button {
+    width: 100%;
+    margin-top: 25px;
+    padding: 16px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #ff7a3d, #ff4b4b);
+    color: white;
+    font-size: 17px;
+    cursor: pointer;
+}
+
+/* Result */
+#result {
+    margin-top: 30px;
+}
+
+/* Markdown Styling */
+#result h1 {
+    background: white;
+    padding: 15px;
+    border-radius: 15px;
+    color: #ff6a3d;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.05);
+}
+
+#result h2 {
+    background: white;
+    padding: 12px;
+    border-radius: 12px;
+    margin-top: 20px;
+    color: #ff6a3d;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.05);
+}
+
+#result ul {
+    background: white;
+    padding: 15px 20px;
+    border-radius: 12px;
+    margin-top: 10px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+}
+
+#result li {
+    margin-bottom: 8px;
+}
+
+#result strong {
+    color: #333;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="card">
+        <h2>🌍 Plan Your Trip</h2>
+
+        <textarea id="question" placeholder="Describe your trip... e.g. 5 days in Manali with adventure"></textarea>
+
+        <div class="chips">
+            <span class="chip" onclick="selectStyle(this)">Luxury</span>
+            <span class="chip" onclick="selectStyle(this)">Adventure</span>
+            <span class="chip" onclick="selectStyle(this)">Relax</span>
+            <span class="chip" onclick="selectStyle(this)">Cultural</span>
+        </div>
+
+        <button onclick="generateTrip()">⚡ Generate My Itinerary</button>
+    </div>
+
+    <div id="result"></div>
+</div>
+
+<script>
+let selectedStyle = "";
+
+/* Select chip */
+function selectStyle(el) {
+    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    el.classList.add("active");
+    selectedStyle = el.innerText;
+}
+
+/* Generate trip */
+async function generateTrip() {
+    const question = document.getElementById("question").value;
+
+    if (!question) {
+        alert("Please describe your trip");
+        return;
+    }
+
+    document.getElementById("result").innerHTML = "⏳ Generating plan...";
+
+    const finalQuery = question + " Style: " + selectedStyle;
+
+    try {
+        const res = await fetch("/query", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ question: finalQuery })
+        });
+
+        const data = await res.json();
+
+        /* ✅ Markdown → Beautiful HTML */
+        document.getElementById("result").innerHTML = marked.parse(data.answer);
+
+    } catch (err) {
+        document.getElementById("result").innerHTML = "❌ Error: " + err;
+    }
+}
+</script>
+
+</body>
+</html>
